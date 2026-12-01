@@ -30,7 +30,12 @@ body{background:radial-gradient(circle at 50% 38%,#fff0f6 0,var(--bg1) 28%,var(-
 background:#fffaf0 repeating-linear-gradient(0deg,transparent 0 31px,#f3dfe6 31px 32px);color:#5a2a3c;border-radius:6px;box-shadow:0 10px 30px rgba(90,20,50,.35);padding:22px 22px 18px;box-sizing:border-box;overflow:auto;text-align:center}
 #env.open #letter{visibility:visible;opacity:1}
 #env.rise #letter{--y:var(--ty1)}
-#env.read #letter{--y:var(--ty);--s:1;z-index:5}
+#env.read #letter{--y:var(--ty);--s:1;z-index:5;pointer-events:auto;transition:transform 1s cubic-bezier(.4,.1,.2,1),opacity .6s}
+/* La carta vive en #slot: un contenedor con la MISMA abertura triangular del sobre.
+   Solo se ve la parte de la carta que esta por encima del borde en V, asi que sale desde dentro. */
+#slot{position:absolute;inset:0;z-index:4;pointer-events:none;clip-path:polygon(-5% -200%,105% -200%,105% 0,100% 0,50% 55%,0 0,-5% 0)}
+#env.free #slot{clip-path:none;z-index:8}
+#env.rise #letter{transition:transform 1.4s cubic-bezier(.3,.1,.2,1),opacity .6s}
 .para{font-family:'Dancing Script',cursive;font-size:24px;margin:0;color:#c2255c}
 .tit{font-family:'Dancing Script',cursive;font-size:clamp(28px,8vw,38px);margin:6px 0 10px;line-height:1.1}
 #msg{white-space:pre-wrap;font-size:clamp(13px,3.7vw,16px);line-height:1.5;text-align:left;margin:0;min-height:5em}
@@ -60,12 +65,12 @@ body.read #orbit{opacity:1}
 <div id="orbit"></div>
 <div id="env" role="button" tabindex="0" aria-label="Abrir sobre">
   <div class="part back"></div>
-  <div id="letter">
+  <div id="slot"><div id="letter">
     <p class="para" id="lPara"></p>
     <h1 class="tit" id="lTit"></h1>
     <p id="msg"></p>
     <p class="de" id="lDe"></p>
-  </div>
+  </div></div>
   <div class="part front"></div>
   <div class="part flap"></div>
   <div class="part seal">♥</div>
@@ -160,13 +165,13 @@ function openEnv(){
   if(state)return;state=1;env.classList.remove('mini');placeHint();
   env.classList.add('open');document.body.classList.add('opened');
   if(audio.src&&!played){played=1;audio.play().catch(()=>{})}
-  setTimeout(()=>env.classList.add('rise'),750);
-  setTimeout(()=>{env.classList.add('read');document.body.classList.add('read');
-    state=2;$('#again').style.display='block';$('#peek').style.display='block';$('#peek').textContent='🖼️';$('#peek').title='Minimizar carta';setTimeout(type,900)},1750);
+  setTimeout(()=>env.classList.add('rise'),700);
+  setTimeout(()=>{env.classList.add('free','read');document.body.classList.add('read');
+    state=2;$('#again').style.display='block';$('#peek').style.display='block';$('#peek').textContent='🖼️';$('#peek').title='Minimizar carta';setTimeout(type,900)},2100);
 }
 function reset(){
   clearInterval(tw);gen++;state=0;msgState=0;played=0;
-  env.classList.remove('open','rise','read');document.body.classList.remove('read','opened');
+  env.classList.remove('open','rise','read','free');document.body.classList.remove('read','opened');
   $('#msg').textContent='';letter.classList.remove('done');$('#again').style.display='none';$('#peek').style.display='none';env.classList.remove('mini');placeHint();$('#peek').textContent='🖼️';
   audio.pause();audio.currentTime=0;
 }
@@ -176,9 +181,9 @@ $('#again').onclick=reset;
 function minimize(){
   if(state!==2)return;state=3;const g=gen;
   env.classList.remove('read');
-  setTimeout(()=>{if(g===gen)env.classList.remove('rise')},1000);
-  setTimeout(()=>{if(g===gen){env.classList.remove('open');env.classList.add('mini');placeHint()}},1900);
-  setTimeout(()=>{if(g!==gen)return;state=0;document.body.classList.remove('opened');$('#peek').textContent='💌';$('#peek').title='Abrir carta'},2800);
+  setTimeout(()=>{if(g===gen)env.classList.remove('rise','free')},1000);
+  setTimeout(()=>{if(g===gen){env.classList.remove('open');env.classList.add('mini');placeHint()}},2300);
+  setTimeout(()=>{if(g!==gen)return;state=0;document.body.classList.remove('opened');$('#peek').textContent='💌';$('#peek').title='Abrir carta'},3200);
 }
 $('#peek').onclick=()=>{if(state===2)minimize();else if(state===0&&env.classList.contains('mini'))openEnv()};
 function setMusic(src){audio.src=src;$('#mute').hidden=false}
